@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RIPS BY TRIUMPH (PARODY)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Scrolling Market Ticker */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 32s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* 3D Slab Perspective Container */
+    .slab-scene {
+      perspective: 1100px;
+      touch-action: none;
+    }
+
+    .slab-card {
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out, box-shadow 0.25s ease-out;
+      will-change: transform;
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.04) 40%, rgba(0,0,0,0.2) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Dynamic Holographic Foil Sheen */
+    .foil-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0.45;
+      mix-blend-mode: color-dodge;
+      background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 0, 128, 0.35) 32%,
+        rgba(0, 255, 255, 0.45) 45%,
+        rgba(255, 255, 0, 0.35) 58%,
+        rgba(140, 0, 255, 0.35) 70%,
+        transparent 84%
+      );
+      background-size: 250% 250%;
+      background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+      transition: opacity 0.2s ease;
+    }
+
+    /* Glare Spotlight */
+    .glare-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.38) 0%,
+        rgba(255, 255, 255, 0.08) 28%,
+        transparent 62%
+      );
+      mix-blend-mode: overlay;
+    }
+
+    /* Pack Rip Shake Animation */
+    @keyframes ripShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      20% { transform: scale(1.04) rotate(-3deg); }
+      40% { transform: scale(1.08) rotate(3deg); }
+      60% { transform: scale(1.12) rotate(-2deg); }
+      80% { transform: scale(1.06) rotate(2deg); }
+    }
+    .animate-rip {
+      animation: ripShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Slab Pop-in */
+    @keyframes slabReveal {
+      0% { opacity: 0; transform: translateY(36px) scale(0.84) rotateX(18deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+    }
+    .animate-slab-reveal {
+      animation: slabReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle scrollbar for dark mode */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 selection:bg-amber-500/30">
+
+  <!-- TOP SCROLLING MARKET TICKER -->
+  <div class="w-full bg-black border-b border-zinc-800/80 overflow-hidden py-1.5 select-none sticky top-0 z-40">
+    <div class="ticker-track font-mono-tech text-[11px] sm:text-xs font-bold tracking-wide" id="marketTicker">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- HEADER & GUARDRAILS -->
+  <header class="w-full border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md sticky top-[29px] sm:top-[31px] z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Brand + Parody Badge -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-zinc-950 font-black text-sm">
+            R
+          </div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">
+            RIPS BY TRIUMPH <span class="text-amber-400 text-xs sm:text-sm font-extrabold tracking-widest uppercase ml-0.5">(Parody)</span>
+          </h1>
+        </div>
+        <div class="mt-1 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase text-zinc-400 bg-zinc-900 border border-zinc-800 rounded-full px-2.5 py-0.5 w-fit">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          100% PARODY • SIMULATED CURRENCY ONLY • NO REAL MONEY
+        </div>
+      </div>
+
+      <!-- Balance & Actions -->
+      <div class="flex items-center justify-between sm:justify-end gap-2.5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-1.5 flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Rips Bucks</span>
+          <span id="balanceDisplay" class="text-lg font-extrabold font-mono-tech text-emerald-400 leading-tight">$1,000</span>
+        </div>
+
+        <button
+          id="toggleVaultBtn"
+          onclick="toggleView()"
+          class="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 transition text-xs sm:text-sm font-bold text-white border border-zinc-700 flex items-center gap-1.5 cursor-pointer"
+        >
+          <span id="toggleVaultLabel">Vault</span>
+          <span id="vaultCountBadge" class="bg-amber-500 text-zinc-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button
+          onclick="openResetModal()"
+          title="Reset Game"
+          class="px-2.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 transition text-xs font-semibold text-zinc-400 hover:text-zinc-200 border border-zinc-800 cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none items-center sm:items-end"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- STORE VIEW -->
+    <section id="storeView" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Select a Pack to Rip</h2>
+          <p class="text-sm text-zinc-400 mt-0.5">
+            Instant 100% fake buyback guaranteed. Draw your own doodle &amp; drop it inside any graded slab.
+          </p>
+        </div>
+        <button
+          id="bailoutBannerBtn"
+          onclick="openBailoutModal()"
+          class="hidden px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold tracking-wide transition cursor-pointer animate-pulse"
+        >
+          Need a Bankruptcy Bailout? (+$1,000)
+        </button>
+      </div>
+
+      <!-- 4 PACK TIERS GRID -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="packGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- QUICK INSTRUCTIONS / PARODY LORE CARD -->
+      <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-zinc-200 flex items-center gap-2">
+            <span>✏️</span> Zero-Experience Hand-Drawn Mode
+          </h3>
+          <p class="text-xs text-zinc-400 max-w-2xl leading-relaxed">
+            When you rip a pack, click <strong class="text-zinc-200">"Upload Your Doodle"</strong> right inside the slab frame to trap your own shaky pen sketch, MS-Paint masterpiece, or napkin doodle inside a luxury holographic prison.
+          </p>
+        </div>
+        <div class="text-[11px] font-mono-tech text-amber-400/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-1.5 whitespace-nowrap">
+          CERT #69420 READY
+        </div>
+      </div>
+    </section>
+
+    <!-- VAULT VIEW -->
+    <section id="vaultView" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Your Graded Vault</h2>
+          <p class="text-sm text-zinc-400 mt-0.5">
+            Total Vault Valuation: <span id="vaultTotalValue" class="font-mono-tech font-bold text-emerald-400">$0</span>
+          </p>
+        </div>
+        <button
+          onclick="toggleView()"
+          class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs sm:text-sm font-bold text-white transition cursor-pointer w-fit"
+        >
+          ← Back to Pack Store
+        </button>
+      </div>
+
+      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="emptyVaultState" class="hidden bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-12 text-center">
+        <div class="text-4xl mb-3">🗄️</div>
+        <h3 class="text-base font-bold text-zinc-200">Your Vault is Empty</h3>
+        <p class="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+          Rip a pack and hit "Keep in Vault" to flex your questionable graded doodles here.
+        </p>
+        <button
+          onclick="toggleView()"
+          class="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs transition cursor-pointer"
+        >
+          Go Rip Packs
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SLAB REVEAL MODAL -->
+  <div id="revealModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="w-full max-w-md flex flex-col items-center my-auto gap-5">
+
+      <!-- 3D Tilt Slab Container -->
+      <div class="slab-scene w-full max-w-[340px]" id="slabScene">
+        <div id="slabCard" class="slab-card rounded-[24px] p-3.5 animate-slab-reveal select-none">
+          <!-- Holographic Foil + Glare Overlays -->
+          <div class="foil-overlay" id="foilOverlay"></div>
+          <div class="glare-overlay" id="glareOverlay"></div>
+
+          <!-- Inner Plastic Well -->
+          <div class="relative z-10 flex flex-col gap-2.5 bg-zinc-950/90 rounded-[16px] p-2.5 border border-zinc-700/70">
+
+            <!-- TOP GRADING LABEL -->
+            <div id="slabLabelBg" class="rounded-xl p-2.5 border border-white/20 bg-gradient-to-r from-zinc-100 via-white to-zinc-200 text-zinc-950 shadow-inner">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="slabGrader" class="text-[10px] font-black tracking-widest uppercase text-zinc-700 truncate">
+                    BRO TRUST ME
+                  </div>
+                  <div id="slabCardTitle" class="text-xs font-extrabold text-zinc-950 leading-tight truncate">
+                    Stick Figure Holo
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div id="slabGradeText" class="text-[10px] font-black uppercase tracking-wider text-red-700 leading-none">
+                    GEM MINT
+                  </div>
+                  <div id="slabGradeNum" class="text-2xl font-black font-mono-tech leading-none text-zinc-950 mt-0.5">
+                    10
+                  </div>
+                </div>
+              </div>
+              <div class="mt-1.5 pt-1 border-t border-zinc-300 flex items-center justify-between text-[9px] font-mono-tech font-bold text-zinc-600">
+                <span id="slabCert">CERT #69420</span>
+                <span id="slabTierTag" class="uppercase">GOLD PACK</span>
+              </div>
+            </div>
+
+            <!-- ARTWORK BOX -->
+            <div class="relative aspect-[3/4] w-full rounded-xl bg-zinc-900 border border-zinc-700/80 overflow-hidden flex flex-col items-center justify-center group">
+              <!-- Default Placeholder SVG Doodle -->
+              <img id="slabArtImg" src="" alt="Card Artwork" class="hidden w-full h-full object-cover" />
+              <div id="slabPlaceholderArt" class="flex flex-col items-center justify-center p-4 text-center w-full h-full">
+                <div id="slabEmoji" class="text-6xl mb-3 drop-shadow-[0_0_15px_rgba(255,255,255,0.25)]">🖍️</div>
+                <p class="text-[11px] font-semibold text-zinc-300">No Doodle Uploaded Yet</p>
+                <p class="text-[10px] text-zinc-500 mt-0.5 max-w-[180px]">Drop your own hand-drawn art under this shiny foil.</p>
+              </div>
+
+              <!-- Upload Button Overlay -->
+              <label class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-black/75 hover:bg-black/90 backdrop-blur-sm border border-white/25 text-white text-[11px] font-bold cursor-pointer transition active:scale-95 shadow-lg">
+                <span>📤</span> Upload Your Doodle
+                <input type="file" id="doodleInput" accept="image/*" class="hidden" onchange="handleDoodleUpload(event)" />
+              </label>
+            </div>
+
+            <!-- APPRAISAL / CERT NOTE & VALUE -->
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2.5 text-center space-y-1">
+              <p id="slabNote" class="text-[11px] italic text-zinc-300 leading-snug">
+                "Hand-drawn during a lunch break"
+              </p>
+              <div class="pt-1 border-t border-zinc-800/80 flex items-center justify-between px-1">
+                <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Est. Market Value</span>
+                <span id="slabValue" class="text-base font-black font-mono-tech text-emerald-400">$0</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- POST-RIP ACTIONS -->
+      <div class="w-full max-w-[340px] flex flex-col gap-2.5">
+        <button
+          id="buybackBtn"
+          onclick="instantBuyback()"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+        >
+          Instant 100% Buyback (+$0)
+        </button>
+        <button
+          onclick="keepInVault()"
+          class="w-full py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-98 border border-zinc-700 text-white font-bold text-sm transition cursor-pointer"
+        >
+          Keep in Vault
+        </button>
+      </div>
+      <p class="text-[10px] text-zinc-500 text-center">Move mouse or drag finger across the slab to tilt &amp; inspect the foil.</p>
+    </div>
+  </div>
+
+  <!-- BANKRUPTCY BAILOUT MODAL -->
+  <div id="bailoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-zinc-900 border border-rose-500/40 rounded-2xl p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-3xl">
+        🛋️
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-xl font-black text-white">Bankruptcy Bailout!</h3>
+        <p class="text-sm text-zinc-300 leading-relaxed">
+          You ran out of Rips Bucks. Luckily, <strong class="text-amber-400">your mom found $1,000 under the couch cushion</strong> so you can keep chasing questionable slabs.
+        </p>
+      </div>
+      <button
+        onclick="claimBailout()"
+        class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-black text-sm transition cursor-pointer shadow-lg shadow-amber-500/20"
+      >
+        Claim +$1,000 Rips Bucks
+      </button>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL (NO alert()/confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center shadow-2xl space-y-4">
+      <h3 class="text-lg font-black text-white">Reset Parody Simulator?</h3>
+      <p class="text-xs text-zinc-400">
+        This will restore your balance to <strong class="text-emerald-400">$1,000</strong> and clear all vaulted slabs.
+      </p>
+      <div class="flex gap-2.5">
+        <button
+          onclick="closeResetModal()"
+          class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          onclick="confirmReset()"
+          class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition cursor-pointer"
+        >
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION & PARODY DATA
+    // ==========================================
+    const STORAGE_KEY_BALANCE = 'rips_parody_balance_v1';
+    const STORAGE_KEY_VAULT = 'rips_parody_vault_v1';
+
+    const TICKER_ITEMS = [
+      { label: 'CRAYON CHARMANDER', change: '+4,200%', up: true },
+      { label: 'INK SMUDGE ERROR', change: '-99.4%', up: false },
+      { label: 'BRO TRUST ME INDEX', change: '+69%', up: true },
+      { label: 'STICK FIGURE HOLO', change: '$14,000', up: true },
+      { label: 'COFFEE RING MISPRINT', change: '+812%', up: true },
+      { label: 'MY COUSIN SAID 10', change: '-42.0%', up: false },
+      { label: 'NAPKIN SKETCH RC', change: '+1,337%', up: true },
+      { label: 'CROOKED BORDER GX', change: '-18.5%', up: false },
+      { label: 'CERT #69420 INDEX', change: '+420%', up: true }
+    ];
+
+    const PACK_TIERS = [
+      {
+        id: 'bronze',
+        name: 'Bronze Pack',
+        cost: 25,
+        tagline: 'Mostly questionable doodles',
+        emoji: '📦',
+        accent: 'from-amber-800 via-orange-900 to-zinc-900',
+        border: 'border-amber-700/60 hover:border-amber-500',
+        badge: 'bg-amber-900/60 text-amber-300',
+        minMult: 0.3,
+        maxMult: 4.5
+      },
+      {
+        id: 'silver',
+        name: 'Silver Pack',
+        cost: 150,
+        tagline: 'Slightly shinier regrets',
+        emoji: '💿',
+        accent: 'from-slate-600 via-zinc-700 to-zinc-900',
+        border: 'border-slate-500/60 hover:border-slate-300',
+        badge: 'bg-slate-700/70 text-slate-200',
+        minMult: 0.35,
+        maxMult: 5.0
+      },
+      {
+        id: 'gold',
+        name: 'Gold Pack',
+        cost: 500,
+        tagline: 'High-grade delusion',
+        emoji: '🏆',
+        accent: 'from-yellow-600 via-amber-700 to-zinc-900',
+        border: 'border-yellow-500/60 hover:border-yellow-300',
+        badge: 'bg-yellow-500/20 text-yellow-300',
+        minMult: 0.4,
+        maxMult: 6.0
+      },
+      {
+        id: 'diamond',
+        name: 'Diamond Whale Pack',
+        cost: 2500,
+        tagline: 'Financial ruin simulator',
+        emoji: '💎',
+        accent: 'from-cyan-500 via-blue-700 to-zinc-900',
+        border: 'border-cyan-400/60 hover:border-cyan-200',
+        badge: 'bg-cyan-500/20 text-cyan-300',
+        minMult: 0.25,
+        maxMult: 8.0
+      }
+    ];
+
+    const PARODY_GRADERS = [
+      'BRO TRUST ME',
+      'TRUST ME BRO',
+      'MY COUSIN SAID',
+      'VIBES AUTHENTIC',
+      'SQUINT HARD GRADING',
+      'LUNCHBREAK LABS'
+    ];
+
+    const PARODY_GRADES = [
+      { label: 'GEM MINT', num: '10', bonus: 1.8 },
+      { label: 'PRISTINE', num: '10', bonus: 2.3 },
+      { label: 'ALMOST GOOD', num: '8.5', bonus: 1.1 },
+      { label: 'MEH', num: '6', bonus: 0.75 },
+      { label: 'FAIR', num: '4', bonus: 0.5 },
+      { label: 'CHEWED', num: '1', bonus: 0.35 }
+    ];
+
+    const CARD_TITLES = [
+      { title: 'Crayon Dragon (1st Try)', emoji: '🖍️' },
+      { title: 'Stick Figure Holo', emoji: '🕺' },
+      { title: 'Sad Potato EX', emoji: '🥔' },
+      { title: 'Cursed Cat Drawing', emoji: '🐱' },
+      { title: 'Napkin Wizard', emoji: '🧙' },
+      { title: 'Coffee Stain Charizard', emoji: '☕' },
+      { title: 'Angry Cloud VMAX', emoji: '⛈️' },
+      { title: 'Thumbprint Yeti', emoji: '👣' },
+      { title: 'Crooked Robot RC', emoji: '🤖' },
+      { title: 'Suspicious Frog', emoji: '🐸' }
+    ];
+
+    const CERT_NOTES = [
+      'Hand-drawn during a lunch break.',
+      'Ink smudge (factory error, +400% value).',
+      'Paper slightly bent from backpack.',
+      'Grader squinted from 10 feet away.',
+      '1 of 1 (because nobody else wanted one).',
+      'Authentic crayon wax residue detected.',
+      'Centering: 82/18 — technically on the card.',
+      'Smells faintly of cheap coffee.'
+    ];
+
+    // ==========================================
+    // STATE MANAGEMENT
+    // ==========================================
+    let balance = 1000;
+    let vault = [];
+    let currentSlab = null;
+    let currentView = 'store';
+
+    function loadState() {
+      try {
+        const savedBal = localStorage.getItem(STORAGE_KEY_BALANCE);
+        if (savedBal !== null && !isNaN(Number(savedBal))) {
+          balance = Math.max(0, Math.round(Number(savedBal)));
+        }
+        const savedVault = localStorage.getItem(STORAGE_KEY_VAULT);
+        if (savedVault) {
+          const parsed = JSON.parse(savedVault);
+          if (Array.isArray(parsed)) vault = parsed;
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BALANCE, String(balance));
+        localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(vault));
+      } catch (e) {
+        // Handle quota exceeded (e.g., if user uploads many large images)
+        showToast('Storage full! Try smaller doodles or sell vaulted slabs.', 'error');
+      }
+    }
+
+    function formatMoney(num) {
+      return '$' + Math.round(num).toLocaleString('en-US');
+    }
+
+    // ==========================================
+    // INITIALIZATION & RENDERING
+    // ==========================================
+    function init() {
+      loadState();
+      renderTicker();
+      renderPacks();
+      updateHeaderUI();
+      setupSlabTilt();
+      checkBailoutState(false);
+    }
+
+    function renderTicker() {
+      const ticker = document.getElementById('marketTicker');
+      const itemsHtml = TICKER_ITEMS.map(item => `
+        <span class="inline-flex items-center gap-1.5 mx-5 whitespace-nowrap">
+          <span class="text-zinc-300">${item.label}</span>
+          <span class="${item.up ? 'text-emerald-400' : 'text-rose-400'}">${item.change}</span>
+        </span>
+      `).join('');
+      // Duplicate for seamless CSS marquee loop
+      ticker.innerHTML = itemsHtml + itemsHtml;
+    }
+
+    function renderPacks() {
+      const grid = document.getElementById('packGrid');
+      grid.innerHTML = PACK_TIERS.map(pack => `
+        <div
+          id="pack-card-${pack.id}"
+          onclick="ripPack('${pack.id}')"
+          class="group relative rounded-2xl p-5 bg-gradient-to-b ${pack.accent} border ${pack.border} transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl active:scale-[0.98] cursor-pointer flex flex-col justify-between min-h-[210px] overflow-hidden"
+        >
+          <div class="absolute -right-6 -top-6 text-7xl opacity-15 group-hover:opacity-25 group-hover:rotate-12 transition duration-300 pointer-events-none select-none">
+            ${pack.emoji}
+          </div>
+          <div class="relative z-10">
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${pack.badge} mb-2">
+              ${pack.id === 'diamond' ? 'WHALE TIER' : pack.id.toUpperCase()}
+            </span>
+            <h3 class="text-lg font-black text-white leading-tight">${pack.name}</h3>
+            <p class="text-xs text-zinc-300/90 mt-1">${pack.tagline}</p>
+          </div>
+          <div class="relative z-10 mt-6 flex items-center justify-between pt-3 border-t border-white/10">
+            <span class="text-lg font-black font-mono-tech text-white">${formatMoney(pack.cost)}</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white text-zinc-950 text-xs font-extrabold group-hover:bg-amber-400 transition">
+              RIP PACK
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('balanceDisplay').textContent = formatMoney(balance);
+      document.getElementById('vaultCountBadge').textContent = vault.length;
+      const bailoutBtn = document.getElementById('bailoutBannerBtn');
+      if (balance < 25) {
+        bailoutBtn.classList.remove('hidden');
+      } else {
+        bailoutBtn.classList.add('hidden');
+      }
+      if (currentView === 'vault') renderVault();
+    }
+
+    // ==========================================
+    // PACK RIPPING & SLAB GENERATION
+    // ==========================================
+    function randomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function ripPack(tierId) {
+      const tier = PACK_TIERS.find(t => t.id === tierId);
+      if (!tier) return;
+
+      if (balance < tier.cost) {
+        if (balance < 25) {
+          openBailoutModal();
+        } else {
+          showToast(`Not enough Rips Bucks! Need ${formatMoney(tier.cost)}.`, 'error');
+        }
+        return;
+      }
+
+      // Deduct cost
+      balance -= tier.cost;
+      saveState();
+      updateHeaderUI();
+
+      // Quick shake animation on clicked pack
+      const cardEl = document.getElementById(`pack-card-${tier.id}`);
+      if (cardEl) {
+        cardEl.classList.remove('animate-rip');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('animate-rip');
+      }
+
+      // Generate parody slab
+      const grader = randomItem(PARODY_GRADERS);
+      const grade = randomItem(PARODY_GRADES);
+      const cardMeta = randomItem(CARD_TITLES);
+      const note = randomItem(CERT_NOTES);
+      const certNum = Math.floor(10000 + Math.random() * 89999);
+      const randMult = tier.minMult + Math.random() * (tier.maxMult - tier.minMult);
+      const estimatedValue = Math.max(5, Math.round(tier.cost * randMult * grade.bonus));
+
+      currentSlab = {
+        uid: Date.now() + '_' + Math.floor(Math.random() * 1000),
+        tierName: tier.name,
+        grader,
+        gradeLabel: grade.label,
+        gradeNum: grade.num,
+        title: cardMeta.title,
+        emoji: cardMeta.emoji,
+        cert: `CERT #${certNum}`,
+        note,
+        value: estimatedValue,
+        customImage: null
+      };
+
+      setTimeout(() => showRevealModal(currentSlab), 260);
+    }
+
+    function showRevealModal(slab) {
+      document.getElementById('slabGrader').textContent = slab.grader;
+      document.getElementById('slabCardTitle').textContent = slab.title;
+      document.getElementById('slabGradeText').textContent = slab.gradeLabel;
+      document.getElementById('slabGradeNum').textContent = slab.gradeNum;
+      document.getElementById('slabCert').textContent = slab.cert;
+      document.getElementById('slabTierTag').textContent = slab.tierName;
+      document.getElementById('slabNote').textContent = `"${slab.note}"`;
+      document.getElementById('slabValue').textContent = formatMoney(slab.value);
+      document.getElementById('slabEmoji').textContent = slab.emoji;
+      document.getElementById('buybackBtn').textContent = `Instant 100% Buyback (+${formatMoney(slab.value)})`;
+
+      // Reset artwork display
+      const img = document.getElementById('slabArtImg');
+      const placeholder = document.getElementById('slabPlaceholderArt');
+      document.getElementById('doodleInput').value = '';
+      if (slab.customImage) {
+        img.src = slab.customImage;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+
+      // Reset tilt
+      const slabCard = document.getElementById('slabCard');
+      slabCard.style.transform = '';
+      slabCard.classList.remove('animate-slab-reveal');
+      void slabCard.offsetWidth;
+      slabCard.classList.add('animate-slab-reveal');
+
+      const modal = document.getElementById('revealModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRevealModal() {
+      const modal = document.getElementById('revealModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // CUSTOM DOODLE UPLOAD (resized gently for localStorage)
+    // ==========================================
+    function handleDoodleUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !currentSlab) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const imgObj = new Image();
+        imgObj.onload = function () {
+          // Compress image onto a small canvas so it persists safely in localStorage
+          const maxDim = 420;
+          let width = imgObj.width;
+          let height = imgObj.height;
+          if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imgObj, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          currentSlab.customImage = dataUrl;
+          const preview = document.getElementById('slabArtImg');
+          preview.src = dataUrl;
+          preview.classList.remove('hidden');
+          document.getElementById('slabPlaceholderArt').classList.add('hidden');
+          showToast('Masterpiece sealed under foil! ✨', 'success');
+        };
+        imgObj.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================
+    // POST-RIP ACTIONS
+    // ==========================================
+    function instantBuyback() {
+      if (!currentSlab) return;
+      balance += currentSlab.value;
+      const amt = currentSlab.value;
+      currentSlab = null;
+      saveState();
+      updateHeaderUI();
+      closeRevealModal();
+      showToast(`Sold back for ${formatMoney(amt)} Rips Bucks!`, 'success');
+      checkBailoutState(true);
+    }
+
+    function keepInVault() {
+      if (!currentSlab) return;
+      vault.unshift(currentSlab);
+      const title = currentSlab.title;
+      currentSlab = null;
+      saveState();
+      updateHeaderUI();
+      closeRevealModal();
+      showToast(`"${title}" vaulted!`, 'info');
+      checkBailoutState(true);
+    }
+
+    // ==========================================
+    // VAULT VIEW
+    // ==========================================
+    function toggleView() {
+      const storeEl = document.getElementById('storeView');
+      const vaultEl = document.getElementById('vaultView');
+      const label = document.getElementById('toggleVaultLabel');
+
+      if (currentView === 'store') {
+        currentView = 'vault';
+        storeEl.classList.add('hidden');
+        vaultEl.classList.remove('hidden');
+        label.textContent = 'Store';
+        renderVault();
+      } else {
+        currentView = 'store';
+        vaultEl.classList.add('hidden');
+        storeEl.classList.remove('hidden');
+        label.textContent = 'Vault';
+      }
+    }
+
+    function renderVault() {
+      const grid = document.getElementById('vaultGrid');
+      const emptyState = document.getElementById('emptyVaultState');
+      const totalValEl = document.getElementById('vaultTotalValue');
+
+      const totalVal = vault.reduce((sum, item) => sum + item.value, 0);
+      totalValEl.textContent = formatMoney(totalVal);
+
+      if (vault.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = vault.map(item => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-3 flex flex-col gap-2.5 shadow-lg">
+          <div class="bg-zinc-100 text-zinc-950 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[9px] font-black uppercase tracking-wider text-zinc-600 truncate">${item.grader}</div>
+              <div class="text-xs font-extrabold truncate">${item.title}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[9px] font-black text-red-700 leading-none">${item.gradeLabel}</div>
+              <div class="text-lg font-black font-mono-tech leading-none mt-0.5">${item.gradeNum}</div>
+            </div>
+          </div>
+
+          <div class="aspect-[4/3] w-full rounded-xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center">
+            ${item.customImage
+              ? `<img src="${item.customImage}" alt="${item.title}" class="w-full h-full object-cover" />`
+              : `<div class="text-5xl">${item.emoji}</div>`
+            }
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-zinc-400 px-0.5">
+            <span>${item.cert}</span>
+            <span class="text-emerald-400 font-bold text-xs">${formatMoney(item.value)}</span>
+          </div>
+
+          <button
+            onclick="sellFromVault('${item.uid}')"
+            class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 font-bold text-xs transition cursor-pointer"
+          >
+            Sell Back (+${formatMoney(item.value)})
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function sellFromVault(uid) {
+      const idx = vault.findIndex(item => item.uid === uid);
+      if (idx === -1) return;
+      const item = vault[idx];
+      balance += item.value;
+      vault.splice(idx, 1);
+      saveState();
+      updateHeaderUI();
+      showToast(`Sold "${item.title}" for ${formatMoney(item.value)}!`, 'success');
+    }
+
+    // ==========================================
+    // BANKRUPTCY BAILOUT & RESET MODALS
+    // ==========================================
+    function checkBailoutState(autoPrompt) {
+      if (balance < 25 && autoPrompt) {
+        openBailoutModal();
+      }
+    }
+
+    function openBailoutModal() {
+      const modal = document.getElementById('bailoutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function claimBailout() {
+      balance += 1000;
+      saveState();
+      updateHeaderUI();
+      const modal = document.getElementById('bailoutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showToast('Bailout received: +$1,000 Rips Bucks!', 'success');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      balance = 1000;
+      vault = [];
+      saveState();
+      updateHeaderUI();
+      closeResetModal();
+      showToast('Simulator reset to $1,000 Rips Bucks.', 'info');
+    }
+
+    // ==========================================
+    // 3D TILT & FOIL SHEEN INTERACTION
+    // ==========================================
+    function setupSlabTilt() {
+      const scene = document.getElementById('slabScene');
+      const card = document.getElementById('slabCard');
+      const foil = document.getElementById('foilOverlay');
+      const glare = document.getElementById('glareOverlay');
+
+      function applyTilt(clientX, clientY) {
+        const rect = scene.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top) / rect.height;
+        const clampedX = Math.max(0, Math.min(1, x));
+        const clampedY = Math.max(0, Math.min(1, y));
+
+        const rotateY = (clampedX - 0.5) * 26;
+        const rotateX = (0.5 - clampedY) * 26;
+
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        foil.style.setProperty('--foil-x', `${clampedX * 100}%`);
+        foil.style.setProperty('--foil-y', `${clampedY * 100}%`);
+        glare.style.setProperty('--glare-x', `${clampedX * 100}%`);
+        glare.style.setProperty('--glare-y', `${clampedY * 100}%`);
+      }
+
+      function resetTilt() {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+        foil.style.setProperty('--foil-x', '50%');
+        foil.style.setProperty('--foil-y', '50%');
+        glare.style.setProperty('--glare-x', '50%');
+        glare.style.setProperty('--glare-y', '50%');
+      }
+
+      scene.addEventListener('mousemove', e => applyTilt(e.clientX, e.clientY));
+      scene.addEventListener('mouseleave', resetTilt);
+      scene.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) {
+          applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      scene.addEventListener('touchend', resetTilt);
+    }
+
+    // ==========================================
+    // TOAST HELPER
+    // ==========================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-emerald-500/95 text-zinc-950 border-emerald-300',
+        error: 'bg-rose-600/95 text-white border-rose-400',
+        info: 'bg-zinc-800/95 text-white border-zinc-600'
+      };
+      toast.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl backdrop-blur-sm transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
